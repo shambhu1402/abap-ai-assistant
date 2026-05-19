@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ABAP AI Assistant</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="logo-icon">⚡</div>
+      <div>
+        <h1 class="logo-title">ABAP<span class="logo-accent">AI</span></h1>
+        <p class="logo-sub">SAP Code Generator</p>
+      </div>
+    </div>
+
+    <!-- Company Context Panel -->
+    <div class="context-panel">
+      <div class="context-panel-header" id="contextToggle">
+        <span>⚙️ Company Context</span>
+        <span class="context-arrow" id="contextArrow">▼</span>
+      </div>
+      <div class="context-body" id="contextBody">
+        <div class="ctx-field">
+          <label>Z-Prefix</label>
+          <input type="text" id="zPrefix" placeholder="e.g. ZSHIVAM_" maxlength="12" />
+        </div>
+        <div class="ctx-field">
+          <label>SAP System</label>
+          <select id="sapSystem">
+            <option value="">Any</option>
+            <option value="s4hana">SAP S/4HANA</option>
+            <option value="ecc">SAP ECC</option>
+          </select>
+        </div>
+        <div class="ctx-field">
+          <label>Coding Style</label>
+          <select id="codingStyle">
+            <option value="">Auto</option>
+            <option value="modern">Modern ABAP 7.4+</option>
+            <option value="oop">Object-Oriented</option>
+            <option value="classic">Classic Procedural</option>
+          </select>
+        </div>
+        <div class="ctx-save-row">
+          <button class="ctx-save-btn" id="saveContext">💾 Save Settings</button>
+          <span class="ctx-saved-msg" id="savedMsg">✓ Applied!</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <p class="sidebar-label">Quick Prompts</p>
+      <button class="quick-btn" data-prompt="Write an ABAP report that reads all open sales orders from VBAK and displays them in an ALV grid." data-type="report">📋 Open Sales Orders ALV</button>
+      <button class="quick-btn" data-prompt="Create a CDS View for employee master data from PA0001 with annotations for Fiori." data-type="cds">🗂️ Employee CDS View</button>
+      <button class="quick-btn" data-prompt="Write a Function Module that takes a material number and returns its current stock quantity from MARD." data-type="function">📦 Stock Check Function Module</button>
+      <button class="quick-btn" data-prompt="Create an OData service entity for a Purchase Order with fields EBELN, BUKRS, BSART, BEDAT, LIFNR." data-type="odata">🔗 Purchase Order OData</button>
+      <button class="quick-btn" data-prompt="Write an ABAP class with a method that reads data from a database table using OPEN SQL and returns an internal table." data-type="class">🏗️ ABAP OOP Class</button>
+      <button class="quick-btn" data-prompt="Create a SmartForm layout for a delivery note with header, item table, and footer." data-type="smartform">🖨️ Delivery SmartForm</button>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="model-badge">
+        <span class="model-dot"></span>
+        llama-3.3-70b · Groq
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main chat area -->
+  <main class="main">
+
+    <!-- Top bar -->
+    <div class="topbar">
+      <div class="topbar-left">
+        <h2>SAP ABAP Code Assistant</h2>
+        <p>Describe what you need → get production-ready ABAP code instantly</p>
+      </div>
+      <button class="clear-btn" id="clearBtn" title="Clear chat">🗑 New Chat</button>
+    </div>
+
+    <!-- Messages -->
+    <div class="messages" id="messages">
+      <div class="welcome">
+        <div class="welcome-icon">⚡</div>
+        <h3>What ABAP code do you need?</h3>
+        <p>Describe in plain English — I'll generate clean, production-ready SAP ABAP code for you.</p>
+        <div class="welcome-chips">
+          <span class="chip">Reports</span>
+          <span class="chip">Function Modules</span>
+          <span class="chip">CDS Views</span>
+          <span class="chip">OData Services</span>
+          <span class="chip">ABAP Classes</span>
+          <span class="chip">SmartForms</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Code Type Selector + Input area -->
+    <div class="input-area">
+
+      <!-- Code Type Pills -->
+      <div class="type-selector">
+        <span class="type-label">Type:</span>
+        <button class="type-pill active" data-type="">✨ Any</button>
+        <button class="type-pill" data-type="report">📋 Report</button>
+        <button class="type-pill" data-type="function">🔧 Function Module</button>
+        <button class="type-pill" data-type="cds">🗂️ CDS View</button>
+        <button class="type-pill" data-type="odata">🔗 OData</button>
+        <button class="type-pill" data-type="class">🏗️ Class</button>
+        <button class="type-pill" data-type="smartform">🖨️ SmartForm</button>
+      </div>
+
+      <div class="input-wrapper">
+        <textarea
+          id="userInput"
+          placeholder="e.g. Write a report that lists all vendors from LFA1 with their payment terms..."
+          rows="1"
+        ></textarea>
+        <button class="send-btn" id="sendBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="22" y1="2" x2="11" y2="13"></line>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+          </svg>
+        </button>
+      </div>
+      <p class="input-hint">Press <kbd>Enter</kbd> to send · <kbd>Shift+Enter</kbd> for new line</p>
+    </div>
+
+  </main>
+
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
